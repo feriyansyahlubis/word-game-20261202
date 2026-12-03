@@ -15,7 +15,7 @@ export const RACK_SIZE = 7;
 /** Shortest word the game accepts. */
 export const MIN_WORD = 3;
 
-/** Points a voluntary shift costs (the SHIFT button / S key). */
+/** Points a voluntary shift costs (the SHIFT button / Space key). */
 export const SHIFT_COST = 10;
 
 /** How long a feedback message stays on screen, in seconds. */

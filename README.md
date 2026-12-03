@@ -16,7 +16,7 @@ alphabet (A→B→C … Z→A).** The word you want may not exist yet — it app
 next shift. Plan ahead, chain words, and ride the moving alphabet.
 
 - Longer words and rarer letters score more; streaks of good words pay extra.
-- Stuck with an unplayable rack? Press **SHIFT (S)** to move the rack +1 on purpose
+- Stuck with an unplayable rack? Press **SPACE** to move the rack +1 on purpose
   for −10 points — new words appear as the letters move.
 - A curated dictionary of ~2,800 common English words (3–7 letters).
 

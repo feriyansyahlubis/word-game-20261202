@@ -171,7 +171,7 @@ export function createWorld(random) {
   }
 
   /**
-   * Shift the rack on purpose (the SHIFT button / S key): the same +1 twist, without
+   * Shift the rack on purpose (the SHIFT button / Space key): the same +1 twist, without
    * playing a word, for a few points — the escape when no word fits the rack.
    */
   function manualShift() {
