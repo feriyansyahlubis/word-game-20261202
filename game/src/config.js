@@ -36,9 +36,14 @@ export const LETTER_BAG =
   'J' + 'K' + 'LLLL' + 'MM' + 'NNNNNN' + 'OOOOOOOO' + 'PP' + 'Q' + 'RRRRRR' + 'SSSS' +
   'TTTTTT' + 'UUUU' + 'VV' + 'WW' + 'X' + 'YY' + 'Z';
 
-/** Points for a word of a given length, on top of its letters' values. */
+/**
+ * Points for a word of a given length, on top of its letters' values.
+ * Long words pay far more than short-word spam: 10 points per letter past the
+ * minimum, plus a bonus that makes a 6- or 7-letter word the round's big moment.
+ * (A 3-letter word gets 0 here; a 7-letter word gets 55 — before the streak.)
+ */
 export function lengthBonus(length) {
-  return 5 * (length - MIN_WORD);
+  return 10 * (length - MIN_WORD) + (length >= 6 ? 15 : 0);
 }
 
 export const PALETTE = {
