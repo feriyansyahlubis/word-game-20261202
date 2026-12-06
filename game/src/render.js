@@ -196,14 +196,16 @@ export function createRenderer(canvas) {
         // The +1 sits inside the tile's top-left corner, so it never crowds the labels.
         context.globalAlpha = Math.min(1, state.shiftFlash / 0.4);
         const lift = picked ? 12 : 0;
-        text('+1', x + 9, RACK.y - lift + 19, 15, PALETTE.shift, 'left', '800');
+        text('+1', x + 9, RACK.y - lift + 19, 18, PALETTE.shift, 'left', '800');
         context.globalAlpha = 1;
       }
     }
     // SHIFT PREVIEW: a row of small tiles under the rack showing what every tile
     // becomes after the next +1 shift, so the player can plan the word after next.
-    // It always shows rack+1 — exactly what a word submit or a manual SHIFT produces.
-    const previewSize = 36;
+    // Honest limit: it is exact for a manual SHIFT and for tiles the next word
+    // does not use — but tiles a word uses are replaced by fresh random letters
+    // first, so their preview letters never appear after a word is played.
+    const previewSize = 44;
     const previewGap = 6;
     const previewTotal = RACK_SIZE * previewSize + (RACK_SIZE - 1) * previewGap;
     const previewX0 = LEFT.center - previewTotal / 2;
@@ -217,7 +219,7 @@ export function createRenderer(canvas) {
       context.lineWidth = 2;
       context.strokeStyle = PALETTE.shift;
       context.stroke();
-      text(shiftLetter(state.rack[index].letter), px + previewSize / 2, previewY + previewSize / 2 + 7, 20, PALETTE.shift, 'center', '700');
+      text(shiftLetter(state.rack[index].letter), px + previewSize / 2, previewY + previewSize / 2 + 8, 24, PALETTE.shift, 'center', '700');
     }
   }
 
@@ -275,8 +277,9 @@ export function createRenderer(canvas) {
   function drawPanel(title, lines, prompt, titleColor = PALETTE.text, options = {}) {
     const width = options.width ?? 760;
     const height = options.height ?? (150 + lines.length * 36 + 70);
-    const x = (FIELD.width - width) / 2;
+    const x = options.x ?? (FIELD.width - width) / 2;
     const y = options.y ?? (FIELD.height - height) / 2;
+    const center = x + width / 2;
     context.fillStyle = `rgba(10, 7, 20, ${options.dim ?? 0.72})`;
     context.fillRect(0, 0, FIELD.width, FIELD.height);
     roundRect(x, y, width, height, 18);
@@ -285,12 +288,12 @@ export function createRenderer(canvas) {
     context.lineWidth = 3;
     context.strokeStyle = PALETTE.panelEdge;
     context.stroke();
-    text(title, FIELD.width / 2, y + 72, 52, titleColor, 'center', '800');
+    text(title, center, y + 72, 52, titleColor, 'center', '800');
     for (let index = 0; index < lines.length; index += 1) {
       const line = lines[index];
-      text(line.text, FIELD.width / 2, y + 128 + index * 36, line.size ?? 21, line.color ?? PALETTE.muted, 'center', line.weight ?? '');
+      text(line.text, center, y + 128 + index * 36, line.size ?? 21, line.color ?? PALETTE.muted, 'center', line.weight ?? '');
     }
-    text(prompt, FIELD.width / 2, y + height - 34, 23, PALETTE.accent, 'center', '700');
+    text(prompt, center, y + height - 34, 23, PALETTE.accent, 'center', '700');
   }
 
   const TITLE_LINES = [
@@ -334,7 +337,7 @@ export function createRenderer(canvas) {
         { text: state.longestWord === '' ? 'No words played this round.' : `Longest word: ${state.longestWord}   •   Best word: ${state.bestWord} (+${state.bestWordPoints})`, size: 21 },
         { text: `The rack shifted ${state.shifts} times.`, size: 21 },
       ];
-      drawPanel("TIME'S UP!", lines, 'Press SPACE or click to play again', PALETTE.accent);
+      drawPanel("TIME'S UP!", lines, 'Press SPACE or click to play again', PALETTE.accent, { width: 700, x: 100, dim: 0.85 });
     }
   }
 

@@ -18,7 +18,9 @@ next shift. Plan ahead, chain words, and ride the moving alphabet.
 
 - Longer words and rarer letters score more; streaks of good words pay extra.
 - A live **SHIFT PREVIEW** under the rack shows what every tile becomes after
-  the next +1 shift — plan the word after next before you play.
+  the next +1 shift — plan the word after next before you play. (Exact for a
+  manual SHIFT and for tiles the next word leaves alone; tiles a word uses are
+  replaced by fresh letters first.)
 - Stuck with an unplayable rack? Press **SPACE** to move the rack +1 on purpose
   for −10 points — new words appear as the letters move.
 - A curated dictionary of ~2,800 common English words (3–7 letters).

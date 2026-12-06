@@ -100,7 +100,7 @@ export function createWorld(random) {
   function shiftAll() {
     for (const tile of state.rack) tile.letter = nextLetter(tile.letter);
     state.shifts += 1;
-    state.shiftFlash = 0.9;
+    state.shiftFlash = 1.2;
   }
 
   /**

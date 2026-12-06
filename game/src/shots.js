@@ -76,13 +76,14 @@ export function stageShot(name, world) {
     for (const letter of showcase) world.typeLetter(letter);
     world.submitWord();
     // The long word's feedback must stay visible; start the next word so the
-    // frame shows a word in progress too.
+    // frame shows a word in progress too — four tiles filled, not two, so the
+    // frame reads as a different moment from the ordinary mid-game shot.
     const scored = world.state.feedback;
     const target = ensureHint(world);
     if (world.state.feedback.kind === 'info') world.state.feedback = scored;
     if (target !== null) {
-      world.typeLetter(target[0]);
-      if (target.length > 1) world.typeLetter(target[1]);
+      const show = Math.min(4, target.length);
+      for (let index = 0; index < show; index += 1) world.typeLetter(target[index]);
     }
     return { screen: SCREEN_PLAY, best: world.state.score };
   }
