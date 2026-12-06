@@ -4,7 +4,7 @@
 // Z wraps back to A). step() advances one fixed step and returns what happened as bit
 // flags, so the caller can react without the world knowing about screens or sound.
 import {
-  FEEDBACK_SECONDS, LETTER_BAG, LETTER_VALUE, MIN_WORD, RACK_SIZE,
+  FEEDBACK_SECONDS, HINT_COST, LETTER_BAG, LETTER_VALUE, MIN_WORD, RACK_SIZE,
   ROUND_SECONDS, SHIFT_COST, lengthBonus,
 } from './config.js';
 import { canSpell, findBestWord, isWord } from './words.js';
@@ -114,16 +114,22 @@ export function createWorld(random) {
     else state.picked.push(index);
   }
 
-  /** Type a letter from the keyboard: pick the first unpicked tile holding it. */
+  /**
+   * Type a letter from the keyboard: pick the first unpicked tile holding it.
+   * Returns true when a tile was picked; when the letter is not in the rack the
+   * game answers instead of staying silent, so a wrong key never feels dead.
+   */
   function typeLetter(letter) {
-    if (state.over) return;
+    if (state.over) return false;
     const wanted = letter.toUpperCase();
     for (let index = 0; index < state.rack.length; index += 1) {
       if (state.rack[index].letter === wanted && !state.picked.includes(index)) {
         state.picked.push(index);
-        return;
+        return true;
       }
     }
+    setFeedback(`No '${wanted}' in your rack — SHIFT (Space) moves the letters!`, 'bad');
+    return false;
   }
 
   function unpickLast() {
@@ -143,10 +149,14 @@ export function createWorld(random) {
     if (state.over) return 0;
     const word = currentWord();
     if (word.length < MIN_WORD) {
+      // A miss like any other: the streak breaks, so a too-short submit and a
+      // not-a-word submit are judged the same way.
+      state.streak = 0;
       setFeedback(`Need ${MIN_WORD}+ letters — keep building!`, 'bad');
       return EVENT_MISS;
     }
     if (!canSpell(word.toLowerCase(), state.rack.map((tile) => tile.letter))) {
+      state.streak = 0;
       setFeedback('Those letters are not in your rack.', 'bad');
       return EVENT_MISS;
     }
@@ -188,6 +198,25 @@ export function createWorld(random) {
     return EVENT_SHIFT;
   }
 
+  /**
+   * Hint (the HINT button): name the best word this rack can spell right now and what
+   * it scores, for a few points. The twist finally pays for itself — a hint turns the
+   * moving alphabet into a plan instead of a tax. Returns the word, or null when no
+   * word fits the rack at all.
+   */
+  function hint() {
+    if (state.over) return null;
+    const word = hintWord();
+    if (word === null) {
+      setFeedback('No word fits this rack — SHIFT (Space) moves the letters!', 'bad');
+      return null;
+    }
+    const points = scoreWord(word, state.streak);
+    state.score = Math.max(0, state.score - HINT_COST);
+    setFeedback(`Hint: ${word.toUpperCase()} scores +${points}  (−${HINT_COST} pts)`, 'info');
+    return word;
+  }
+
   /** The best word the rack can spell right now, for the autopilot (and hints). */
   function hintWord() {
     return findBestWord(state.rack.map((tile) => tile.letter), (word) => scoreWord(word, state.streak));
@@ -210,6 +239,6 @@ export function createWorld(random) {
   reset();
   return {
     state, reset, step, pickTile, typeLetter, unpickLast, clearWord, submitWord,
-    manualShift, currentWord, hintWord, scoreWord, shiftLetter,
+    manualShift, hint, currentWord, hintWord, scoreWord, shiftLetter,
   };
 }

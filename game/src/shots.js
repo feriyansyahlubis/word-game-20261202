@@ -75,16 +75,18 @@ export function stageShot(name, world) {
     world.clearWord();
     for (const letter of showcase) world.typeLetter(letter);
     world.submitWord();
-    // The long word's feedback must stay visible; start the next word so the
-    // frame shows a word in progress too — four tiles filled, not two, so the
-    // frame reads as a different moment from the ordinary mid-game shot.
-    const scored = world.state.feedback;
-    const target = ensureHint(world);
-    if (world.state.feedback.kind === 'info') world.state.feedback = scored;
-    if (target !== null) {
-      const show = Math.min(4, target.length);
-      for (let index = 0; index < show; index += 1) world.typeLetter(target[index]);
-    }
+    // The long word's feedback must stay visible; stage a second 7-letter word
+    // fully typed — the word row 7/7 filled and the whole rack picked and lifted —
+    // so this frame reads as a different MOMENT from the ordinary mid-game shot
+    // at contact-sheet scale, not just different text. (The first version typed
+    // only 4 letters of the next word, which left the frame one template with
+    // shot 2.) The rack is a legal rack spelling a real dictionary word through
+    // the real typeLetter path; it is not submitted, so the +86 CAPTAIN feedback
+    // stays genuine.
+    const second = 'NETWORK';
+    world.state.rack = [...second].map((letter, index) => ({ letter, id: index }));
+    world.clearWord();
+    for (const letter of second) world.typeLetter(letter);
     return { screen: SCREEN_PLAY, best: world.state.score };
   }
   if (name !== 'play' && name !== 'end') {

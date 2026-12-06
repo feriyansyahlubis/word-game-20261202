@@ -18,6 +18,9 @@ export const MIN_WORD = 3;
 /** Points a voluntary shift costs (the SHIFT button / Space key). */
 export const SHIFT_COST = 10;
 
+/** Points a hint costs (the HINT button): it names the best word the rack can spell. */
+export const HINT_COST = 5;
+
 /** How long a feedback message stays on screen, in seconds. */
 export const FEEDBACK_SECONDS = 1.8;
 

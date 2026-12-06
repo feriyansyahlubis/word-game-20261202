@@ -110,6 +110,8 @@ function runGame() {
         world.clearWord();
       } else if (hit.id === 'shift') {
         shiftRack();
+      } else if (hit.id === 'hint') {
+        showHint();
       }
     }
   }
@@ -127,6 +129,11 @@ function runGame() {
 
   function shiftRack() {
     if (world.manualShift() & EVENT_SHIFT) sound.shift();
+  }
+
+  function showHint() {
+    if (world.hint() !== null) sound.pick();
+    else sound.miss();
   }
 
   function handleActions() {
@@ -154,8 +161,10 @@ function runGame() {
     if (actions & ACTION_BACKSPACE) world.unpickLast();
     if (actions & ACTION_CLEAR) world.clearWord();
     for (const letter of input.takeLetters()) {
-      world.typeLetter(letter);
-      sound.pick();
+      // A letter that is not in the rack answers with the miss sound, not the
+      // pick sound — the player hears at once that the key did nothing.
+      if (world.typeLetter(letter)) sound.pick();
+      else sound.miss();
     }
   }
 

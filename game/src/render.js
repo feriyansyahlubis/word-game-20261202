@@ -2,7 +2,7 @@
 // playfield is scaled to fit the window and centred, the margin filled with the backdrop
 // colour. Rounded letter tiles, canvas text for the HUD and the panels, and one alphabet
 // rail along the bottom that keeps the twist — every letter shifts +1 — in view.
-import { FIELD, FONT, MIN_WORD, PALETTE, RACK_SIZE, ROUND_SECONDS, SHIFT_COST } from './config.js';
+import { FIELD, FONT, HINT_COST, PALETTE, RACK_SIZE, ROUND_SECONDS, SHIFT_COST } from './config.js';
 import { LETTER_VALUE } from './config.js';
 import { shiftLetter } from './world.js';
 
@@ -30,8 +30,8 @@ function wordX(index) {
 }
 
 function buttonRects() {
-  const widths = [190, 150, 230];
-  const total = widths[0] + widths[1] + widths[2] + 2 * BUTTONS.gap;
+  const widths = [170, 110, 210, 110];
+  const total = widths[0] + widths[1] + widths[2] + widths[3] + 3 * BUTTONS.gap;
   let x = LEFT.center - total / 2;
   return widths.map((width) => {
     const rect = { x, y: BUTTONS.y, width, height: BUTTONS.height };
@@ -105,10 +105,15 @@ export function createRenderer(canvas) {
       context.lineTo(x, FIELD.height);
       context.stroke();
     }
-    // The alphabet rail: the twist, always in view.
+    // The alphabet rail: the twist, always in view — a bold band, not a faint line,
+    // so it still reads as a deliberate strip when the frame is shrunk to a thumbnail.
+    context.fillStyle = PALETTE.panel;
+    context.fillRect(0, FIELD.height - 40, FIELD.width, 40);
+    context.fillStyle = PALETTE.panelEdge;
+    context.fillRect(0, FIELD.height - 40, FIELD.width, 2);
     const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    context.font = font(15);
-    context.fillStyle = PALETTE.dim;
+    context.font = font(20, '800');
+    context.fillStyle = PALETTE.shift;
     context.textAlign = 'center';
     context.textBaseline = 'alphabetic';
     for (let index = 0; index < alphabet.length; index += 1) {
@@ -147,7 +152,9 @@ export function createRenderer(canvas) {
   }
 
   function drawCurrentWord(state) {
-    text('YOUR WORD  —  click tiles or type letters', LEFT.center, WORD.y - 16, 16, PALETTE.muted, 'center', '700');
+    // One label for the word row — the instructions live in the banner and the
+    // title screen, so this screen keeps only the feedback line below it.
+    text('YOUR WORD', LEFT.center, WORD.y - 16, 16, PALETTE.muted, 'center', '700');
     for (let index = 0; index < RACK_SIZE; index += 1) {
       const letter = index < state.picked.length ? state.rack[state.picked[index]].letter : '';
       const x = wordX(index);
@@ -164,13 +171,12 @@ export function createRenderer(canvas) {
         tile(x, WORD.y, WORD.size, letter, PALETTE.currentTile, PALETTE.currentTileEdge, PALETTE.tileText);
       }
     }
+    // Feedback only when there is feedback: the idle hints ("spell a word, then
+    // ENTER…", "keep going…") were grey texture at thumbnail scale and the title
+    // screen already teaches the controls.
     if (state.feedback.text !== '') {
       const color = state.feedback.kind === 'good' ? PALETTE.good : state.feedback.kind === 'bad' ? PALETTE.bad : PALETTE.shift;
       text(state.feedback.text, LEFT.center, WORD.y + 118, 26, color, 'center', '700');
-    } else if (state.picked.length > 0 && state.picked.length < MIN_WORD) {
-      text(`Keep going — words need ${MIN_WORD}+ letters`, LEFT.center, WORD.y + 118, 20, PALETTE.muted, 'center');
-    } else {
-      text('Spell a word, then ENTER to play it', LEFT.center, WORD.y + 118, 20, PALETTE.muted, 'center');
     }
   }
 
@@ -229,6 +235,7 @@ export function createRenderer(canvas) {
       { text: 'SUBMIT  (Enter)', fill: '#2e7d32', edge: '#57a75a', color: '#ffffff' },
       { text: 'CLEAR  (Del)', fill: PALETTE.panel, edge: PALETTE.panelEdge, color: PALETTE.text },
       { text: `SHIFT +1  (Space)  −${SHIFT_COST}`, fill: '#8a4b12', edge: PALETTE.shift, color: '#ffffff' },
+      { text: `HINT  (−${HINT_COST})`, fill: '#5b3a8e', edge: PALETTE.accent2, color: '#ffffff' },
     ];
     for (let index = 0; index < rects.length; index += 1) {
       const rect = rects[index];
@@ -239,9 +246,11 @@ export function createRenderer(canvas) {
       context.lineWidth = 2;
       context.strokeStyle = label.edge;
       context.stroke();
-      text(label.text, rect.x + rect.width / 2, rect.y + 36, 19, label.color, 'center', '700');
+      text(label.text, rect.x + rect.width / 2, rect.y + 36, 18, label.color, 'center', '700');
     }
-    text('Stuck? SHIFT (Space) moves the rack +1 — new words appear as the letters move.', LEFT.center, BUTTONS.y + 92, 16, PALETTE.muted, 'center');
+    // No hint line under the buttons: the banner already says what SHIFT does,
+    // and the HINT button labels itself — a fourth grey sentence was only noise
+    // at thumbnail scale.
   }
 
   function drawSidePanel(state) {
@@ -271,7 +280,8 @@ export function createRenderer(canvas) {
     context.fillRect(RIGHT.x + 20, RIGHT.y + RIGHT.height - 86, RIGHT.width - 40, 2);
     text(`SHIFTS SO FAR: ${state.shifts}`, RIGHT.x + 20, RIGHT.y + RIGHT.height - 52, 17, PALETTE.shift, 'left', '700');
     text(`WORDS: ${state.words.length}`, RIGHT.x + RIGHT.width - 20, RIGHT.y + RIGHT.height - 52, 17, PALETTE.muted, 'right', '700');
-    text('Longer + rarer words score more.', RIGHT.x + RIGHT.width / 2, RIGHT.y + RIGHT.height - 22, 15, PALETTE.muted, 'center');
+    // No footer tip line: the scoring is already visible in the points column,
+    // and one more grey sentence only added thumbnail noise.
   }
 
   function drawPanel(title, lines, prompt, titleColor = PALETTE.text, options = {}) {
@@ -300,7 +310,7 @@ export function createRenderer(canvas) {
     { text: 'The word game where your letters move.', size: 26, color: PALETTE.text, weight: '700' },
     { text: 'THE TWIST: after every word, EVERY letter shifts +1 (A→B, Z→A).', size: 22, color: PALETTE.shift, weight: '700' },
     { text: 'Plan ahead — the next shift may spell the word you want.  •  90 seconds.', size: 20 },
-    { text: 'Click tiles or type letters  •  ENTER submit  •  BKSP undo  •  SPACE shift', size: 19, color: PALETTE.text },
+    { text: 'Click tiles or type letters  •  ENTER submit  •  BKSP undo  •  SPACE shift  •  HINT names the best word (−5)', size: 19, color: PALETTE.text },
   ];
 
   /** Paint one frame: the board, then the HUD or a panel for the screen the game is on. */
@@ -358,7 +368,7 @@ export function createRenderer(canvas) {
       }
     }
     const rects = buttonRects();
-    const ids = ['submit', 'clear', 'shift'];
+    const ids = ['submit', 'clear', 'shift', 'hint'];
     for (let index = 0; index < rects.length; index += 1) {
       const rect = rects[index];
       if (x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height) {

@@ -23,6 +23,10 @@ next shift. Plan ahead, chain words, and ride the moving alphabet.
   replaced by fresh letters first.)
 - Stuck with an unplayable rack? Press **SPACE** to move the rack +1 on purpose
   for −10 points — new words appear as the letters move.
+- The **HINT** button names the best word your rack can spell right now and what
+  it scores, for −5 points — the moving alphabet finally pays for itself.
+- Typing a letter that is not in the rack answers at once (no silent keys), and
+  every kind of miss breaks the streak the same way.
 - A curated dictionary of ~2,800 common English words (3–7 letters).
 
 ## Controls
@@ -34,6 +38,7 @@ next shift. Plan ahead, chain words, and ride the moving alphabet.
 | BACKSPACE | Take back the last letter |
 | DELETE | Clear the word |
 | SPACE (during play) | Shift the rack +1 (−10 pts) |
+| HINT button | Name the best word the rack can spell (−5 pts) |
 | ESC | Pause |
 | SPACE / click | Start / play again |
 
@@ -56,7 +61,9 @@ rules (an autopilot plays real words from seeded racks):
 1. `1-start.jpg` — title / how-to-play: the rules, the controls, and the twist
 2. `2-play.jpg` — a round in progress: word in progress, feedback, words played
 3. `3-end.jpg` — the end of a round: final score and round stats
-4. `4-play.jpg` — another round in progress (different seed)
+4. `4-play.jpg` — the showcase moment: a 7-letter word just scored +86 and the
+   next 7-letter word fully built, every tile lifted — a visibly different
+   moment from shot 2, not the same frame twice
 
 ## Layout
 
