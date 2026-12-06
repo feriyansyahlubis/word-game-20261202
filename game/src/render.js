@@ -4,6 +4,7 @@
 // rail along the bottom that keeps the twist — every letter shifts +1 — in view.
 import { FIELD, FONT, MIN_WORD, PALETTE, RACK_SIZE, ROUND_SECONDS, SHIFT_COST } from './config.js';
 import { LETTER_VALUE } from './config.js';
+import { shiftLetter } from './world.js';
 
 export const SCREEN_TITLE = 'title';
 export const SCREEN_PLAY = 'play';
@@ -195,9 +196,28 @@ export function createRenderer(canvas) {
         // The +1 sits inside the tile's top-left corner, so it never crowds the labels.
         context.globalAlpha = Math.min(1, state.shiftFlash / 0.4);
         const lift = picked ? 12 : 0;
-        text('+1', x + 9, RACK.y - lift + 19, 13, PALETTE.shift, 'left', '800');
+        text('+1', x + 9, RACK.y - lift + 19, 15, PALETTE.shift, 'left', '800');
         context.globalAlpha = 1;
       }
+    }
+    // SHIFT PREVIEW: a row of small tiles under the rack showing what every tile
+    // becomes after the next +1 shift, so the player can plan the word after next.
+    // It always shows rack+1 — exactly what a word submit or a manual SHIFT produces.
+    const previewSize = 36;
+    const previewGap = 6;
+    const previewTotal = RACK_SIZE * previewSize + (RACK_SIZE - 1) * previewGap;
+    const previewX0 = LEFT.center - previewTotal / 2;
+    const previewY = RACK.y + RACK.size + 14;
+    text('NEXT SHIFT →', previewX0 - 16, previewY + previewSize / 2 + 5, 14, PALETTE.shift, 'right', '800');
+    for (let index = 0; index < RACK_SIZE; index += 1) {
+      const px = previewX0 + index * (previewSize + previewGap);
+      roundRect(px, previewY, previewSize, previewSize, 8);
+      context.fillStyle = PALETTE.panel;
+      context.fill();
+      context.lineWidth = 2;
+      context.strokeStyle = PALETTE.shift;
+      context.stroke();
+      text(shiftLetter(state.rack[index].letter), px + previewSize / 2, previewY + previewSize / 2 + 7, 20, PALETTE.shift, 'center', '700');
     }
   }
 
@@ -252,12 +272,12 @@ export function createRenderer(canvas) {
     text('Longer + rarer words score more.', RIGHT.x + RIGHT.width / 2, RIGHT.y + RIGHT.height - 22, 15, PALETTE.muted, 'center');
   }
 
-  function drawPanel(title, lines, prompt, titleColor = PALETTE.text) {
-    const width = 760;
-    const height = 150 + lines.length * 36 + 70;
+  function drawPanel(title, lines, prompt, titleColor = PALETTE.text, options = {}) {
+    const width = options.width ?? 760;
+    const height = options.height ?? (150 + lines.length * 36 + 70);
     const x = (FIELD.width - width) / 2;
-    const y = (FIELD.height - height) / 2;
-    context.fillStyle = 'rgba(10, 7, 20, 0.72)';
+    const y = options.y ?? (FIELD.height - height) / 2;
+    context.fillStyle = `rgba(10, 7, 20, ${options.dim ?? 0.72})`;
     context.fillRect(0, 0, FIELD.width, FIELD.height);
     roundRect(x, y, width, height, 18);
     context.fillStyle = PALETTE.panel;
@@ -274,13 +294,10 @@ export function createRenderer(canvas) {
   }
 
   const TITLE_LINES = [
-    { text: 'The word game where your letters move.', size: 24, color: PALETTE.text, weight: '700' },
-    { text: 'Spell words of 3+ letters from your rack of 7 tiles.', size: 21 },
-    { text: 'THE TWIST: after every word, EVERY letter shifts +1 (A→B, Z→A).', size: 21, color: PALETTE.shift, weight: '700' },
-    { text: 'Plan ahead — the word you want may appear after the next shift.', size: 21 },
-    { text: '90 seconds. Longer + rarer words score more. Streaks pay extra.', size: 21 },
-    { text: 'Stuck? SHIFT (Space) moves the rack +1 for −10 pts.', size: 21 },
-    { text: 'Click tiles or type letters  •  ENTER submit  •  BKSP undo  •  SPACE shift  •  ESC pause', size: 19, color: PALETTE.text },
+    { text: 'The word game where your letters move.', size: 26, color: PALETTE.text, weight: '700' },
+    { text: 'THE TWIST: after every word, EVERY letter shifts +1 (A→B, Z→A).', size: 22, color: PALETTE.shift, weight: '700' },
+    { text: 'Plan ahead — the next shift may spell the word you want.  •  90 seconds.', size: 20 },
+    { text: 'Click tiles or type letters  •  ENTER submit  •  BKSP undo  •  SPACE shift', size: 19, color: PALETTE.text },
   ];
 
   /** Paint one frame: the board, then the HUD or a panel for the screen the game is on. */
@@ -294,7 +311,9 @@ export function createRenderer(canvas) {
       drawRack(state);
       const lines = [...TITLE_LINES];
       lines.push({ text: `Best score: ${best}`, size: 20, color: PALETTE.accent, weight: '700' });
-      drawPanel('SHIFTSPELL', lines, 'Press SPACE or click to play');
+      // The title panel sits at the top with a light dim, so the rack and its SHIFT
+      // PREVIEW stay fully visible below it instead of hiding behind the modal.
+      drawPanel('SHIFTSPELL', lines, 'Press SPACE or click to play', PALETTE.text, { width: 880, height: 330, y: 56, dim: 0.45 });
       return;
     }
     drawHud(state, best);

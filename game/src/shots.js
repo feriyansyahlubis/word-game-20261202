@@ -43,6 +43,9 @@ function ensureHint(world) {
   }
   return hint;
 }
+/**
+ * Play the autopilot forward `seconds`: one decision every 0.4 s, a human pace.
+ */
 function playForward(world, seconds) {
   let steps = 0;
   const limit = Math.ceil(seconds / STEP);
@@ -54,11 +57,35 @@ function playForward(world, seconds) {
 }
 
 /**
- * Set `world` to the named scene (start, play or end; any other name is start) and return
- * the screen to draw over it and the best score to show.
+ * Set `world` to the named scene (start, play, end or big; any other name is start)
+ * and return the screen to draw over it and the best score to show.
  */
 export function stageShot(name, world) {
   world.reset();
+  if (name === 'big') {
+    // The showcase moment: a real game in progress (20 s of autopilot, so the
+    // score, streak and words list are genuine), then one staged rack spelling a
+    // real 7-letter word under the real rules — the long word + big bonus the
+    // ordinary mid-game frame almost never shows, because the +1 twist thins
+    // vowels out of the rack. The frame stays honest: a legal rack, a dictionary
+    // word, a score the rules themselves computed.
+    playForward(world, 20);
+    const showcase = 'CAPTAIN';
+    world.state.rack = [...showcase].map((letter, index) => ({ letter, id: index }));
+    world.clearWord();
+    for (const letter of showcase) world.typeLetter(letter);
+    world.submitWord();
+    // The long word's feedback must stay visible; start the next word so the
+    // frame shows a word in progress too.
+    const scored = world.state.feedback;
+    const target = ensureHint(world);
+    if (world.state.feedback.kind === 'info') world.state.feedback = scored;
+    if (target !== null) {
+      world.typeLetter(target[0]);
+      if (target.length > 1) world.typeLetter(target[1]);
+    }
+    return { screen: SCREEN_PLAY, best: world.state.score };
+  }
   if (name !== 'play' && name !== 'end') {
     return { screen: SCREEN_TITLE, best: 0 };
   }

@@ -19,6 +19,11 @@ function nextLetter(letter) {
   return letter === 'Z' ? 'A' : String.fromCharCode(letter.charCodeAt(0) + 1);
 }
 
+/** What `letter` becomes after the next +1 shift — the SHIFT PREVIEW, in one place. */
+export function shiftLetter(letter) {
+  return nextLetter(letter);
+}
+
 export function scoreWord(word, streak) {
   let points = 0;
   for (const letter of word) points += LETTER_VALUE[letter.toUpperCase()] ?? 1;
@@ -205,6 +210,6 @@ export function createWorld(random) {
   reset();
   return {
     state, reset, step, pickTile, typeLetter, unpickLast, clearWord, submitWord,
-    manualShift, currentWord, hintWord, scoreWord,
+    manualShift, currentWord, hintWord, scoreWord, shiftLetter,
   };
 }
